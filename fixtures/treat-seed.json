@@ -1,0 +1,10 @@
+{
+  "scene": "demo-treat-ready",
+  "mode": "treat",
+  "limit": 8,
+  "initial": {
+    "A": 3,
+    "B": 0,
+    "active": "A"
+  }
+}

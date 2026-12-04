@@ -1,0 +1,15 @@
+{
+  "scene": "demo-cross-normal",
+  "event": "e1",
+  "expected_version": 0,
+  "tick": 1,
+  "i": 8,
+  "a": 2,
+  "b": 0,
+  "drain": 0,
+  "cross_reset": null,
+  "req": 4,
+  "power": true,
+  "power_reset": null,
+  "c": 8
+}

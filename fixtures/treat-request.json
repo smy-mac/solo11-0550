@@ -1,0 +1,9 @@
+{
+  "scene": "demo-treat-ready",
+  "event": "e1",
+  "expected_version": 0,
+  "tick": 1,
+  "gas": 6,
+  "water": 2,
+  "c": 8
+}

@@ -1,0 +1,10 @@
+{
+  "scene": "demo-fill-normal",
+  "event": "e1",
+  "expected_version": 0,
+  "tick": 1,
+  "req": 4,
+  "power": true,
+  "power_reset": null,
+  "add": 0
+}

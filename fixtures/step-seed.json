@@ -1,0 +1,15 @@
+{
+  "scene": "demo-cross-normal",
+  "mode": "joint",
+  "limit": 8,
+  "initial": {
+    "V": 0,
+    "A": 0,
+    "B": 0,
+    "active": "A",
+    "L": 2,
+    "H": 0,
+    "R": 0,
+    "T": 0
+  }
+}

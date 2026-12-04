@@ -1,0 +1,11 @@
+{
+  "scene": "demo-fill-normal",
+  "mode": "fill",
+  "limit": 8,
+  "initial": {
+    "L": 3,
+    "H": 12,
+    "R": 2,
+    "T": 0
+  }
+}

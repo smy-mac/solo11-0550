@@ -1,0 +1,509 @@
+[
+  {
+    "seed": {
+      "scene": "demo-source",
+      "mode": "source",
+      "limit": 8,
+      "initial": {
+        "V": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-source",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "i": 8,
+        "a": 3,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null
+      },
+      {
+        "scene": "demo-source",
+        "event": "e2",
+        "expected_version": 1,
+        "tick": 2,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": 1
+      },
+      {
+        "scene": "demo-source",
+        "event": "e3",
+        "expected_version": 2,
+        "tick": 3,
+        "i": 8,
+        "a": 3,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null
+      },
+      {
+        "scene": "demo-source",
+        "event": "e4",
+        "expected_version": 3,
+        "tick": 4,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": 1
+      },
+      {
+        "scene": "demo-source",
+        "event": "e5",
+        "expected_version": 4,
+        "tick": 5,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 4,
+        "cross_reset": null
+      },
+      {
+        "scene": "demo-source",
+        "event": "e6",
+        "expected_version": 5,
+        "tick": 6,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 1,
+        "cross_reset": null
+      },
+      {
+        "scene": "demo-source",
+        "event": "e7",
+        "expected_version": 6,
+        "tick": 6,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 1,
+        "cross_reset": null
+      },
+      {
+        "scene": "demo-source",
+        "event": "e8",
+        "expected_version": 7,
+        "tick": 6,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": 2
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-treat-ready",
+      "mode": "treat",
+      "limit": 8,
+      "initial": {
+        "A": 3,
+        "B": 0,
+        "active": "A"
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-treat-ready",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "gas": 6,
+        "water": 2,
+        "c": 8
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-treat-hot",
+      "mode": "treat",
+      "limit": 8,
+      "initial": {
+        "A": 3,
+        "B": 0,
+        "active": "A"
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-treat-hot",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "gas": 6,
+        "water": 2,
+        "c": 7
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-treat-wet",
+      "mode": "treat",
+      "limit": 8,
+      "initial": {
+        "A": 3,
+        "B": 4,
+        "active": "A"
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-treat-wet",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "gas": 6,
+        "water": 2,
+        "c": 8
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-fill-normal",
+      "mode": "fill",
+      "limit": 8,
+      "initial": {
+        "L": 3,
+        "H": 12,
+        "R": 2,
+        "T": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-fill-normal",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "req": 4,
+        "power": true,
+        "power_reset": null,
+        "add": 0
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-fill-power",
+      "mode": "fill",
+      "limit": 8,
+      "initial": {
+        "L": 3,
+        "H": 12,
+        "R": 2,
+        "T": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-fill-power",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "req": 4,
+        "power": false,
+        "power_reset": null,
+        "add": 4
+      },
+      {
+        "scene": "demo-fill-power",
+        "event": "e2",
+        "expected_version": 1,
+        "tick": 2,
+        "req": 4,
+        "power": true,
+        "power_reset": null,
+        "add": 4
+      },
+      {
+        "scene": "demo-fill-power",
+        "event": "e3",
+        "expected_version": 2,
+        "tick": 3,
+        "req": 4,
+        "power": true,
+        "power_reset": 1,
+        "add": 0
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-cross-normal",
+      "mode": "joint",
+      "limit": 8,
+      "initial": {
+        "V": 0,
+        "A": 0,
+        "B": 0,
+        "active": "A",
+        "L": 2,
+        "H": 0,
+        "R": 0,
+        "T": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-cross-normal",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null,
+        "req": 4,
+        "power": true,
+        "power_reset": null,
+        "c": 8
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-cross-recover",
+      "mode": "joint",
+      "limit": 8,
+      "initial": {
+        "V": 0,
+        "A": 0,
+        "B": 0,
+        "active": "A",
+        "L": 2,
+        "H": 0,
+        "R": 0,
+        "T": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-cross-recover",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "i": 8,
+        "a": 3,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null,
+        "req": 4,
+        "power": true,
+        "power_reset": null,
+        "c": 8
+      },
+      {
+        "scene": "demo-cross-recover",
+        "event": "e2",
+        "expected_version": 1,
+        "tick": 2,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": 1,
+        "req": 4,
+        "power": true,
+        "power_reset": null,
+        "c": 8
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-cooling-ready",
+      "mode": "joint",
+      "limit": 8,
+      "initial": {
+        "V": 0,
+        "A": 3,
+        "B": 0,
+        "active": "A",
+        "L": 8,
+        "H": 12,
+        "R": 0,
+        "T": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-cooling-ready",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null,
+        "req": 4,
+        "power": true,
+        "power_reset": null,
+        "c": 8
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-cooling-hot",
+      "mode": "joint",
+      "limit": 8,
+      "initial": {
+        "V": 0,
+        "A": 3,
+        "B": 0,
+        "active": "A",
+        "L": 8,
+        "H": 12,
+        "R": 0,
+        "T": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-cooling-hot",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null,
+        "req": 4,
+        "power": true,
+        "power_reset": null,
+        "c": 7
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-cooling-wet",
+      "mode": "joint",
+      "limit": 8,
+      "initial": {
+        "V": 0,
+        "A": 3,
+        "B": 4,
+        "active": "A",
+        "L": 8,
+        "H": 12,
+        "R": 0,
+        "T": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-cooling-wet",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "i": 8,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null,
+        "req": 4,
+        "power": true,
+        "power_reset": null,
+        "c": 8
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-power-normal",
+      "mode": "joint",
+      "limit": 8,
+      "initial": {
+        "V": 0,
+        "A": 0,
+        "B": 0,
+        "active": "A",
+        "L": 3,
+        "H": 12,
+        "R": 2,
+        "T": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-power-normal",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "i": 0,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null,
+        "req": 4,
+        "power": true,
+        "power_reset": null,
+        "c": 8
+      }
+    ]
+  },
+  {
+    "seed": {
+      "scene": "demo-power-recover",
+      "mode": "joint",
+      "limit": 8,
+      "initial": {
+        "V": 0,
+        "A": 0,
+        "B": 0,
+        "active": "A",
+        "L": 3,
+        "H": 12,
+        "R": 2,
+        "T": 0
+      }
+    },
+    "requests": [
+      {
+        "scene": "demo-power-recover",
+        "event": "e1",
+        "expected_version": 0,
+        "tick": 1,
+        "i": 0,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null,
+        "req": 4,
+        "power": false,
+        "power_reset": null,
+        "c": 8
+      },
+      {
+        "scene": "demo-power-recover",
+        "event": "e2",
+        "expected_version": 1,
+        "tick": 2,
+        "i": 0,
+        "a": 2,
+        "b": 0,
+        "drain": 0,
+        "cross_reset": null,
+        "req": 4,
+        "power": true,
+        "power_reset": 1,
+        "c": 8
+      }
+    ]
+  }
+]
