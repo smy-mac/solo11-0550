@@ -28,11 +28,14 @@ def initial_state(seed):
 
 
 class Store:
-    def __init__(self, path, *, timeout=0.25, before_commit=None, read_only=False):
+    def __init__(self, path, *, timeout=0.25, before_commit=None, read_only=False,
+                 before_event=None, after_event=None):
         self.path = Path(path).resolve()
         self.timeout = timeout
         self.before_commit = before_commit
         self.read_only = read_only
+        self.before_event = before_event
+        self.after_event = after_event
 
     @contextmanager
     def connection(self, *, initialize=False, write=False):
@@ -78,6 +81,8 @@ class Store:
             db.execute('''CREATE TABLE IF NOT EXISTS evidence (
                 scene TEXT, event TEXT, stage TEXT, data TEXT NOT NULL, PRIMARY KEY(scene,event,stage),
                 FOREIGN KEY(scene,event) REFERENCES events(scene,event))''')
+            db.execute('''CREATE TABLE IF NOT EXISTS equivalences (
+                scene TEXT PRIMARY KEY REFERENCES scenes(scene), data TEXT NOT NULL)''')
             db.execute(f'PRAGMA user_version={RULE_VERSION}')
         return dict(status='INITIALIZED', rules=RULE_VERSION)
 
@@ -133,33 +138,44 @@ class Store:
                 if normalized != prior['request']:
                     raise GridError('event reused with different request', 'CONFLICT')
                 return json.loads(prior['receipt'])
-            row = self._scene(db, scene)
-            seed = json.loads(row['seed'])
-            if seed['mode'] != ('joint' if entry == 'step' else entry):
-                raise GridError('entry does not match scene mode')
-            if request['expected_version'] != row['version']:
-                raise GridError('stale version', 'CONFLICT', version=row['version'])
-            tick = row['next_tick']
-            if request['tick'] != tick or tick > seed['limit']:
-                raise GridError('wrong tick or tick limit reached', next_tick=tick)
-            previous = self._state(db, scene, row['version'])
-            state, result, ledger, evidence = advance(entry, request, previous)
-            version = row['version'] + 1
-            next_tick = tick + int(ledger is not None)
-            receipt = result | dict(scene=scene, event=event, tick=tick, version=version,
-                                    next_tick=next_tick, state=state)
-            db.execute('INSERT INTO events VALUES (?,?,?,?,?,?)',
-                       (scene, event, version, normalized, canonical(receipt), canonical(state)))
-            if ledger is not None:
-                locator = dict(scene=scene, event=event, tick=tick, version=version)
-                ledger.update(source_event=locator, state_start=previous, state_end=state)
-                db.execute('INSERT INTO ledgers VALUES (?,?,?)', (scene, event, canonical(ledger)))
-            self._save_state(db, scene, {name: data for name, data in state.items() if data != previous[name]})
-            db.execute('UPDATE scenes SET version=?,next_tick=? WHERE scene=?', (version, next_tick, scene))
-            db.executemany('INSERT INTO evidence VALUES (?,?,?,?)',
-                           ((scene, event, stage, canonical(record)) for stage, record in evidence.items()))
-            if self.before_commit:
-                self.before_commit()
+            return self._commit_event(db, entry, request, normalized)
+
+    def _commit_event(self, db, entry, request, normalized=None):
+        """Validate and commit one physical event inside an open write transaction."""
+        scene, event = request['scene'], request['event']
+        if normalized is None:
+            normalized = canonical(dict(entry=entry, data=request))
+        row = self._scene(db, scene)
+        seed = json.loads(row['seed'])
+        if seed['mode'] != ('joint' if entry == 'step' else entry):
+            raise GridError('entry does not match scene mode')
+        if request['expected_version'] != row['version']:
+            raise GridError('stale version', 'CONFLICT', version=row['version'])
+        tick = row['next_tick']
+        if request['tick'] != tick or tick > seed['limit']:
+            raise GridError('wrong tick or tick limit reached', next_tick=tick)
+        previous = self._state(db, scene, row['version'])
+        if self.before_event:
+            self.before_event(db, scene, entry, request, previous)
+        state, result, ledger, evidence = advance(entry, request, previous)
+        version = row['version'] + 1
+        next_tick = tick + int(ledger is not None)
+        receipt = result | dict(scene=scene, event=event, tick=tick, version=version,
+                                next_tick=next_tick, state=state)
+        db.execute('INSERT INTO events VALUES (?,?,?,?,?,?)',
+                   (scene, event, version, normalized, canonical(receipt), canonical(state)))
+        if ledger is not None:
+            locator = dict(scene=scene, event=event, tick=tick, version=version)
+            ledger.update(source_event=locator, state_start=previous, state_end=state)
+            db.execute('INSERT INTO ledgers VALUES (?,?,?)', (scene, event, canonical(ledger)))
+        self._save_state(db, scene, {name: data for name, data in state.items() if data != previous[name]})
+        db.execute('UPDATE scenes SET version=?,next_tick=? WHERE scene=?', (version, next_tick, scene))
+        db.executemany('INSERT INTO evidence VALUES (?,?,?,?)',
+                       ((scene, event, stage, canonical(record)) for stage, record in evidence.items()))
+        if self.after_event:
+            self.after_event(db, scene, entry, request, previous, state, receipt)
+        if self.before_commit:
+            self.before_commit()
         return receipt
 
     def _decode(self, raw, field, version):
