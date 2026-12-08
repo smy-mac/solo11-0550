@@ -21,10 +21,10 @@ class Parser(argparse.ArgumentParser):
 def arguments(argv):
     parser = Parser(description='Offline hydrogen-grid teaching model')
     commands = parser.add_subparsers(dest='command', required=True)
-    for name in ('init', 'seed', 'source', 'treat', 'fill', 'step', 'show', 'audit', 'demo'):
+    for name in ('init', 'seed', 'source', 'treat', 'fill', 'step', 'consensus', 'show', 'audit', 'demo'):
         command = commands.add_parser(name)
         command.add_argument('--db', required=True)
-        if name in ('seed', 'source', 'treat', 'fill', 'step'):
+        if name in ('seed', 'source', 'treat', 'fill', 'step', 'consensus'):
             command.add_argument('--input', required=True)
         if name in ('show', 'audit'):
             command.add_argument('--scene', required=True)
@@ -50,6 +50,8 @@ def run(argv=None):
         raise GridError(str(exc)) from exc
     if args.command == 'seed':
         return store.seed(data)
+    if args.command == 'consensus':
+        return store.consensus(data)
     return store.execute(args.command, data)
 
 

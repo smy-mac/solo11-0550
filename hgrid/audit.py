@@ -55,11 +55,20 @@ def audit(path, scene, version=None):
             compare(index, recorded['version'], 'event.version', index)
             request = recorded['request']
             try:
-                replay.execute(request['entry'], request['data'])
+                if request['entry'] == 'consensus':
+                    replay.execute('step', request['step'])
+                else:
+                    replay.execute(request['entry'], request['data'])
             except (GridError, KeyError, TypeError) as exc:
                 raise GridError(str(exc), 'AUDIT_MISMATCH', version=index, field='request') from exc
             rebuilt = replay.show(scene, after=index - 1)
-            compare(rebuilt['history'][0], recorded, 'event', index)
+            expected_event = dict(recorded)
+            if 'receipt' in expected_event:
+                expected_event['receipt'] = {key: value for key, value in recorded['receipt'].items()
+                                             if key != 'consensus_revision'}
+            if request['entry'] == 'consensus':
+                expected_event['request'] = dict(entry='step', data=request['step'])
+            compare(rebuilt['history'][0], expected_event, 'event', index)
         rebuilt = replay.show(scene, after=target)
         compare(target, rebuilt['version'], 'history.length', rebuilt['version'] + 1)
         if target == head:

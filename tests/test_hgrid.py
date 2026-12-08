@@ -331,6 +331,39 @@ class GridTests(unittest.TestCase):
             self.assertEqual(invoke(entry, '--input', f'fixtures/{entry}-request.json')[0], 0)
         self.assertEqual(invoke('audit', '--scene', 'demo-fill-normal', '--version', '0')[0], 0)
         self.assertEqual(invoke('show', '--scene', 'demo-treat-ready')[1]['version'], 1)
+        consensus_seed = Path(self.path.parent) / 'consensus-seed.json'
+        consensus_seed.write_text(json.dumps(dict(
+            scene='cli-consensus', mode='joint', limit=4,
+            initial=dict(V=4, A=4, B=4, active='A', L=4, H=0, R=0, T=0))))
+        self.assertEqual(invoke('seed', '--input', str(consensus_seed))[0], 0)
+        base = dict(i=1, a=0, b=0, drain=0, cross_reset=None, c=2,
+                    req=0, power=True, power_reset=None)
+
+        def consensus_input(name, payload):
+            path = Path(self.path.parent) / name
+            path.write_text(json.dumps(payload))
+            return invoke('consensus', '--input', str(path))
+
+        code, opened = consensus_input('open.json', dict(
+            action='open', scene='cli-consensus', revision=0, base=base))
+        self.assertEqual((code, opened['status']), (0, 'CONSENSUS_OPENED'))
+        for revision, (name, changes, demands) in enumerate((
+                ('separation', dict(drain=1), dict(low_admit=1)),
+                ('filling', dict(req=1), dict(transferred=1))), start=1):
+            code, submitted = consensus_input(f'{name}.json', dict(
+                action='submit', scene='cli-consensus', revision=revision,
+                name=name, changes=changes, demands=demands))
+            self.assertEqual(code, 0)
+            self.assertEqual(submitted['status'], 'DRAFT_SUBMITTED')
+        code, suggestion = consensus_input('suggest.json', dict(
+            action='suggest', scene='cli-consensus', revision=3))
+        self.assertEqual((code, suggestion['max_adopted']), (0, 2))
+        code, reported = consensus_input('report.json', dict(
+            action='report', scene='cli-consensus', revision=3, event='tick-1',
+            expected_version=0, tick=1, drafts=['filling', 'separation']))
+        self.assertEqual((code, reported['status'], reported['stages']['fill']['q']),
+                         (0, 'ADVANCED', 1))
+        self.assertEqual(invoke('audit', '--scene', 'cli-consensus')[0], 0)
         bad = self.path.parent / 'duplicate.json'
         bad.write_text('{"scene":"x","scene":"y"}')
         self.assertEqual(invoke('seed', '--input', str(bad))[1]['code'], 'INPUT_ERROR')
